@@ -1,0 +1,88 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Tool Properties
+    Name: Tool Properties
+  - Class: rviz_common/Views
+    Name: Views
+
+Visualization Manager:
+  Class: ""
+  Displays:
+
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Plane: XY
+      Cell Size: 1
+      Color: 160; 160; 160
+
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Topic: /map
+      Alpha: 0.7
+
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan
+      Enabled: true
+      Topic: /scan
+      Size (m): 0.03
+      Color: 255; 0; 0
+
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+
+    - Class: nav2_rviz_plugins/ParticleCloudDisplay
+      Name: ParticleCloud
+      Enabled: true
+      Topic: /particle_cloud
+
+    - Class: nav2_rviz_plugins/Costmap
+      Name: Global Costmap
+      Enabled: true
+      Topic: /global_costmap/costmap
+
+    - Class: nav2_rviz_plugins/Costmap
+      Name: Local Costmap
+      Enabled: true
+      Topic: /local_costmap/costmap
+
+    - Class: nav2_rviz_plugins/Path
+      Name: Global Plan
+      Enabled: true
+      Topic: /plan
+
+    - Class: nav2_rviz_plugins/Path
+      Name: Local Plan
+      Enabled: true
+      Topic: /local_plan
+
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 48; 48; 48
+  Name: root
+
+Tools:
+  - Class: rviz_default_plugins/Interact
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Select
+  - Class: nav2_rviz_plugins/GoalTool
+  - Class: nav2_rviz_plugins/InitialPoseTool
+
+Views:
+  Current:
+    Class: rviz_default_plugins/Orbit
+    Distance: 15
+    Focal Point:
+      X: 0
+      Y: 0
+      Z: 0
+    Pitch: 0.785
+    Yaw: 0.785
