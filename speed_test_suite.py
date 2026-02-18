@@ -31,7 +31,7 @@ def run_test():
     return result.stdout
 
 def main():
-    speeds = [0.1, 0.2, 0.5]
+    speeds = [0.1, 0.25, 0.5]
     results_summary = []
 
     print("=== AUTOMATED SPEED TEST SUITE ===")

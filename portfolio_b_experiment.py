@@ -57,34 +57,44 @@ def main():
     # Wait for Nav2
     navigator.waitUntilNav2Active()
 
-    # --- PORTFOLIO B WAYPOINTS ---
-    # Pick one by uncommenting it:
-    # waypoint = [-4.0, -4.0] # 1. Start room corner
-    # waypoint = [-1.0, -4.0] # 2. Bottom corridor
-    # waypoint = [3.5, -4.0]  # 3. Lower right corner
-    # waypoint = [3.5, 3.5]   # 4. Upper right corner
-    waypoint = [0.0, 0.0]   # 5. Center of maze (Current default)
-    # -----------------------------
-
-    # Define goal
-    goal_pose = PoseStamped()
-    goal_pose.header.frame_id = 'map'
-    goal_pose.header.stamp = navigator.get_clock().now().to_msg()
-    goal_pose.pose.position.x = waypoint[0]
-    goal_pose.pose.position.y = waypoint[1]
-    goal_pose.pose.orientation.w = 1.0
+    # --- PORTFOLIO B WAYPOINT SEQUENCE ---
+    waypoints = [
+        [-1.0, -4.0], # 1. Bottom corridor
+        [3.5, -4.0],  # 2. Lower right corner
+        [3.5, 3.5],   # 3. Upper right corner
+        [0.0, 3.5],   # 4. Upper corridor
+        [0.0, 0.0]    # 5. Center of maze (Final Destination)
+    ]
+    # -------------------------------------
 
     # Start monitoring
     monitor.start_experiment()
     
-    print(f'Sending goal to Waypoint: {waypoint[0]}, {waypoint[1]}')
-    navigator.goToPose(goal_pose)
+    for i, wp in enumerate(waypoints):
+        # Define goal
+        goal_pose = PoseStamped()
+        goal_pose.header.frame_id = 'map'
+        goal_pose.header.stamp = navigator.get_clock().now().to_msg()
+        goal_pose.pose.position.x = wp[0]
+        goal_pose.pose.position.y = wp[1]
+        goal_pose.pose.orientation.w = 1.0
 
-    # Increased timeout check for slow systems
-    while not navigator.isTaskComplete():
-        rclpy.spin_once(monitor, timeout_sec=0.5) # Increased spin timeout
-        
-    result = navigator.getResult()
+        print(f'Sending goal {i+1}/5 to Waypoint: {wp[0]}, {wp[1]}')
+        navigator.goToPose(goal_pose)
+
+        # Wait for this specific waypoint
+        while not navigator.isTaskComplete():
+            rclpy.spin_once(monitor, timeout_sec=0.5)
+            
+        result = navigator.getResult()
+        if result != TaskResult.SUCCEEDED:
+            print(f'Failed to reach waypoint {i+1}. Stopping experiment.')
+            break
+        print(f'Reached waypoint {i+1}!')
+
+    duration, length = monitor.stop_experiment()
+
+    if result == TaskResult.SUCCEEDED:
     duration, length = monitor.stop_experiment()
 
     if result == TaskResult.SUCCEEDED:
