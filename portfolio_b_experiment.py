@@ -11,101 +11,89 @@ import time
 class ExperimentMonitor(Node):
     def __init__(self):
         super().__init__('experiment_monitor')
-        self.subscription = self.create_subscription(
-            Odometry,
-            '/odom',
-            self.odom_callback,
-            10)
+        self.subscription = self.create_subscription(Odometry, '/odom', self.odom_callback, 10)
         self.last_pose = None
         self.path_length = 0.0
         self.start_time = None
-        self.end_time = None
         self.active = False
 
     def odom_callback(self, msg):
-        if not self.active:
-            return
-        
-        current_pose = msg.pose.pose.position
-        if self.last_pose is not None:
-            dist = math.sqrt(
-                (current_pose.x - self.last_pose.x)**2 +
-                (current_pose.y - self.last_pose.y)**2
-            )
-            self.path_length += dist
-        self.last_pose = current_pose
+        if not self.active: return
+        curr = msg.pose.pose.position
+        if self.last_pose:
+            step_dist = math.sqrt((curr.x-self.last_pose.x)**2 + (curr.y-self.last_pose.y)**2)
+            # JITTER FILTER: Ignore jumps > 0.5m (Physically impossible for this robot)
+            if step_dist < 0.5:
+                self.path_length += step_dist
+        self.last_pose = curr
 
     def start_experiment(self):
         self.path_length = 0.0
         self.start_time = time.time()
         self.active = True
-        self.get_logger().info('Experiment started.')
 
     def stop_experiment(self):
-        self.end_time = time.time()
         self.active = False
-        self.get_logger().info('Experiment stopped.')
-        return self.end_time - self.start_time, self.path_length
+        return time.time() - self.start_time, self.path_length
 
 def main():
     rclpy.init()
-
-    # Create monitor node
     monitor = ExperimentMonitor()
     navigator = BasicNavigator()
 
-    # Wait for Nav2
+    # Match the Gazebo spawn point
+    initial_pose = PoseStamped()
+    initial_pose.header.frame_id = 'map'
+    initial_pose.header.stamp = navigator.get_clock().now().to_msg()
+    initial_pose.pose.position.x = -2.0
+    initial_pose.pose.position.y = -2.0
+    initial_pose.pose.orientation.w = 1.0
+    
+    print("Initializing AMCL...")
+    navigator.setInitialPose(initial_pose)
     navigator.waitUntilNav2Active()
 
-    # --- PORTFOLIO B WAYPOINT SEQUENCE ---
-    waypoints = [
-        [-1.0, -4.0], # 1. Bottom corridor
-        [3.5, -4.0],  # 2. Lower right corner
-        [3.5, 3.5],   # 3. Upper right corner
-        [0.0, 3.5],   # 4. Upper corridor
-        [0.0, 0.0]    # 5. Center of maze (Final Destination)
-    ]
-    # -------------------------------------
+    print("STABILIZING (15s)...")
+    time.sleep(15)
 
-    # Start monitoring
+    # Waypoints in very safe areas
+    waypoints = [
+        [-1.0, -1.0], # 1. Room exit
+        [2.0, -3.0],  # 2. Bottom Right
+        [3.0, 2.0],   # 3. Top Right
+        [0.0, 0.0]    # 4. Center
+    ]
+
     monitor.start_experiment()
+    success_count = 0
     
     for i, wp in enumerate(waypoints):
-        # Define goal
-        goal_pose = PoseStamped()
-        goal_pose.header.frame_id = 'map'
-        goal_pose.header.stamp = navigator.get_clock().now().to_msg()
-        goal_pose.pose.position.x = wp[0]
-        goal_pose.pose.position.y = wp[1]
-        goal_pose.pose.orientation.w = 1.0
+        goal = PoseStamped()
+        goal.header.frame_id = 'map'
+        goal.header.stamp = navigator.get_clock().now().to_msg()
+        goal.pose.position.x = wp[0]
+        goal.pose.position.y = wp[1]
+        goal.pose.orientation.w = 1.0
 
-        print(f'Sending goal {i+1}/5 to Waypoint: {wp[0]}, {wp[1]}')
-        navigator.goToPose(goal_pose)
-
-        # Wait for this specific waypoint
+        print(f'\n[MISSION {i+1}/4] Navigating to: {wp[0]}, {wp[1]}')
+        navigator.goToPose(goal)
+        
         while not navigator.isTaskComplete():
             rclpy.spin_once(monitor, timeout_sec=0.5)
             
         result = navigator.getResult()
-        if result != TaskResult.SUCCEEDED:
-            print(f'Failed to reach waypoint {i+1}. Stopping experiment.')
-            break
-        print(f'Reached waypoint {i+1}!')
+        if result == TaskResult.SUCCEEDED:
+            print(f'SUCCESS AT {i+1}')
+            success_count += 1
+        else:
+            print(f'FAILED AT {i+1}')
 
     duration, length = monitor.stop_experiment()
-
-    if result == TaskResult.SUCCEEDED:
-    duration, length = monitor.stop_experiment()
-
-    if result == TaskResult.SUCCEEDED:
-        print('\n--- Experiment Results ---')
-        print(f'Status: SUCCESS')
-        print(f'Time: {duration:.2f} seconds')
-        print(f'Path Length: {length:.2f} meters')
-        print('--------------------------\n')
-    else:
-        print(f'Goal failed or canceled with status: {result}')
-
+    print(f'\n--- FINAL RESULTS ---')
+    print(f'STATUS: {success_count}/4 Waypoints Reached')
+    print(f'TIME: {duration:.2f}s')
+    print(f'DIST: {length:.2f}m')
+    print(f'----------------------\n')
     rclpy.shutdown()
 
 if __name__ == '__main__':
