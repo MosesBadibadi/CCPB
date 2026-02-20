@@ -82,8 +82,8 @@ def generate_launch_description():
 
     # Start the parameter bridge for communication between ROS2 and Ignition Gazebo
     ros_gz_config = os.path.join(ntu_hmrs_sim_share_dir, 'config', 'single_robot_ros_gz_bridge.yaml')
-    if model_namespace != '':
-        ros_gz_config = namespace_ros_gz_config(ros_gz_config, model_namespace)
+    # if model_namespace != '':
+    #     ros_gz_config = namespace_ros_gz_config(ros_gz_config, model_namespace)
     ros_gz_bridge = ExecuteProcess(cmd=['ros2', 'run', 'ros_gz_bridge', 'parameter_bridge',
                                         '--ros-args', '-p', 'config_file:=' + ros_gz_config], output='screen')
 

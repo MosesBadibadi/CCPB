@@ -1,5 +1,3 @@
-
-
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
@@ -24,7 +22,12 @@ def generate_launch_description():
         executable='controller_server',
         name='controller_server',
         output='screen',
-        parameters=[nav2_params_file, {'use_sim_time': LaunchConfiguration('use_sim_time')}]
+        parameters=[nav2_params_file, {'use_sim_time': LaunchConfiguration('use_sim_time')}],
+        remappings=[
+            ('local_costmap/costmap', '/local_costmap/costmap'),
+            ('local_costmap/costmap_updates', '/local_costmap/costmap_updates'),
+            ('local_plan', '/local_plan')
+        ]
     )
 
     planner_server_node = Node(
@@ -32,7 +35,12 @@ def generate_launch_description():
         executable='planner_server',
         name='planner_server',
         output='screen',
-        parameters=[nav2_params_file, {'use_sim_time': LaunchConfiguration('use_sim_time')}]
+        parameters=[nav2_params_file, {'use_sim_time': LaunchConfiguration('use_sim_time')}],
+        remappings=[
+            ('global_costmap/costmap', '/global_costmap/costmap'),
+            ('global_costmap/costmap_updates', '/global_costmap/costmap_updates'),
+            ('plan', '/plan')
+        ]
     )
 
     behavior_server_node = Node(
@@ -48,7 +56,10 @@ def generate_launch_description():
         executable='bt_navigator',
         name='bt_navigator',
         output='screen',
-        parameters=[nav2_params_file, {'use_sim_time': LaunchConfiguration('use_sim_time')}]
+        parameters=[nav2_params_file, {'use_sim_time': LaunchConfiguration('use_sim_time')}],
+        remappings=[
+            ('plan', '/plan')
+        ]
     )
 
     lifecycle_manager_node = Node(

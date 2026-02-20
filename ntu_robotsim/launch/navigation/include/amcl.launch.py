@@ -1,4 +1,3 @@
-
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
@@ -41,6 +40,9 @@ def generate_launch_description():
         parameters=[
             os.path.join(pkg_dir, 'config', 'nav2', 'amcl.yaml'),
             {'use_sim_time': LaunchConfiguration('use_sim_time')}
+        ],
+        remappings=[
+            ('particle_cloud', '/particle_cloud')
         ]
     )
 
