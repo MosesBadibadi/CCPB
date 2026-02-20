@@ -5,7 +5,7 @@ import subprocess
 import time
 import yaml
 
-CONFIG_PATH = os.path.expanduser('~/ros2_ws/src/ntu_robotsim/config/nav2/nav2_params.yaml')
+CONFIG_PATH = os.path.expanduser('~/ros2_ws/src/CCPB/ntu_robotsim/config/nav2/nav2_params.yaml')
 
 def set_final_silver_config():
     print("[SYSTEM] Locking in Silver Configuration (NavFn + RPP)...")

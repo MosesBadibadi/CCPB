@@ -7,7 +7,7 @@ import yaml
 import sys
 
 # Path to the nav2_params.yaml
-CONFIG_PATH = os.path.expanduser('~/ros2_ws/src/ntu_robotsim/config/nav2/nav2_params.yaml')
+CONFIG_PATH = os.path.expanduser('~/ros2_ws/src/CCPB/ntu_robotsim/config/nav2/nav2_params.yaml')
 
 def update_speed(speed):
     print(f"\n[SYSTEM] Updating max velocity to {speed} m/s...")
